@@ -20,13 +20,15 @@ This is a real project and should stay structured as a standalone Java exercise 
 ## Start workspace and services
 
 ```powershell
-.\start.ps1
+pwsh -NoProfile -File ./start.ps1
 ```
 
 Java launcher modes are also supported:
 
 ```powershell
-.\start.ps1 -Mode api
-.\start.ps1 -Mode list
-.\start.ps1 -Mode add -Message "hello"
+pwsh -NoProfile -File ./start.ps1 -Mode api
+pwsh -NoProfile -File ./start.ps1 -Mode list
+pwsh -NoProfile -File ./start.ps1 -Mode add -Message "hello"
 ```
+
+The launcher copies this folder into the Java pod before running a shell or CLI mode. Edit and commit files in the Dev Container repository workspace; pod changes are not copied back.

@@ -87,11 +87,13 @@ Terraform Infrastructure-as-Code workspace
 - Next: Add actual Terraform configurations (pick a provider: AWS, Azure, GCP)
 
 #### zarf-testing/
-Local Kubernetes lab environment setup
-- Scripts for k3s cluster management
+Cross-platform Kubernetes lab controlled from a Linux Dev Container
+- Local k3d and QNAP Container Station K3s cluster targets
+- Scripts for Kubernetes manifest and Helm-based lab operations
 - Launchers for different programming language environments
 - Helm chart: `helm/coding-lab` (namespaces, MySQL, workspace map, and language test deployments)
-- Next: Document the lab setup and tear-down process
+- Repository checkout in the Dev Container is the source of truth; launchers copy language folders to runtime/test pods with `kubectl cp`
+- Next: make kubeconfig, local-cluster setup, QNAP access, and database configuration reproducible across supported hosts
 
 ---
 

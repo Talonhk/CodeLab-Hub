@@ -39,7 +39,7 @@ Keep the folder as a practice lab, but clean up the file names and split multi-e
 ## Start workspace and services
 
 ```powershell
-.\start.ps1
+pwsh -NoProfile -File ./start.ps1
 ```
 
-This ensures Kubernetes coding-lab services are running, then opens the C++ container workspace.
+This ensures Kubernetes coding-lab services are running, copies this folder into the C++ pod, then opens its shell. Edit and commit files in the Dev Container repository workspace; pod changes are not copied back.

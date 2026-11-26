@@ -2,10 +2,12 @@
 
 This folder contains the local lab environment for the Coding-lab Kubernetes cluster.
 
-## Current cluster
+For the cross-platform Dev Container workflow, use [`.devcontainer/README.md`](.devcontainer/README.md). The Windows Credential Manager and backup-path examples later in this document remain Windows-specific.
 
-- Cluster name: Coding-lab
-- Context: k3d-Coding-lab
+## Coding-lab workloads
+
+- Helm release: `coding-lab`
+- Cluster context: select the local k3d or QNAP K3s context from kubeconfig
 - Namespace layout:
   - database
   - apps
@@ -13,7 +15,14 @@ This folder contains the local lab environment for the Coding-lab Kubernetes clu
 
 ## Recommended Dev Container Flow
 
-Use the Dev Container as your control-plane workspace, while Kubernetes continues running on host Docker/k3d.
+Use the Dev Container as your control-plane workspace. Kubernetes nodes run outside the Dev Container: in a local k3d cluster backed by the host Docker engine, or in the QNAP Container Station K3s cluster. Local k3d cluster creation remains host-managed; the Dev Container supplies the Kubernetes and Helm tools.
+
+The same Dev Container can target either cluster through kubeconfig. Select the intended context before running commands; service startup uses the current context by default and no longer assumes a Windows- or machine-specific context name.
+
+```bash
+kubectl config get-contexts
+kubectl config use-context <context-name>
+```
 
 Dev Container config files:
 
@@ -111,32 +120,31 @@ Launcher scripts and full usage instructions are documented in:
 
 `launchers/README.md`
 
-Quick start from PowerShell:
+Quick start from the Dev Container working directory:
 
-```powershell
-Set-Location i:\CodeLab-Hub\devops\zarf-testing\launchers
-.\python.ps1
-.\javascript.ps1
-.\go.ps1
-.\php.ps1
-.\java.ps1
-.\cpp.ps1
+```bash
+pwsh -NoProfile -File ./open-language.ps1 python
+pwsh -NoProfile -File ./open-language.ps1 javascript
+pwsh -NoProfile -File ./open-language.ps1 go
+pwsh -NoProfile -File ./open-language.ps1 php
+pwsh -NoProfile -File ./open-language.ps1 java
+pwsh -NoProfile -File ./open-language.ps1 cpp
 ```
 
 Single entry command:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File i:\CodeLab-Hub\devops\zarf-testing\open-language.ps1 python
-powershell -ExecutionPolicy Bypass -File i:\CodeLab-Hub\devops\zarf-testing\open-language.ps1 java -Mode list
+```bash
+pwsh -NoProfile -File ./open-language.ps1 python
+pwsh -NoProfile -File ./open-language.ps1 java -Mode list
 ```
 
 Optional profile aliases:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File i:\CodeLab-Hub\devops\zarf-testing\install-language-aliases.ps1
+```bash
+pwsh -NoProfile -File ./install-language-aliases.ps1
 ```
 
-After opening a new PowerShell terminal, you can run:
+After opening a new PowerShell 7 terminal, you can run:
 
 ```powershell
 python
@@ -158,28 +166,28 @@ do-work python
 
 Before applying changes, run:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File i:\CodeLab-Hub\devops\zarf-testing\validate-k8s.ps1
+```bash
+pwsh -NoProfile -File ./validate-k8s.ps1
 ```
 
 Safe wrapper command:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File i:\CodeLab-Hub\devops\zarf-testing\safe-k8s.ps1 validate
+```bash
+pwsh -NoProfile -File ./safe-k8s.ps1 validate
 ```
 
 ## Apply Manifests
 
 To validate and then apply all lab manifests in a safe order, run:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File i:\CodeLab-Hub\devops\zarf-testing\apply-k8s.ps1
+```bash
+pwsh -NoProfile -File ./apply-k8s.ps1
 ```
 
 Safe wrapper command:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File i:\CodeLab-Hub\devops\zarf-testing\safe-k8s.ps1 apply
+```bash
+pwsh -NoProfile -File ./safe-k8s.ps1 apply
 ```
 
 Optional flags:
@@ -191,8 +199,8 @@ Optional flags:
 
 - `validate-k8s.ps1` - client-side dry-run validation
 - `apply-k8s.ps1` - validate, apply, and check rollout status
-- `restore-lab.ps1` - restore from `C:\Users\_\coding-lab-backups`
-- `safe-k8s.ps1` - wrapper for `validate|apply|restore|status|java-api`
+- `restore-lab.ps1` - restore from the Windows-specific backup path `C:\Users\_\coding-lab-backups`
+- `safe-k8s.ps1` - wrapper for `validate|apply|restore|status|java-api`; `java-api` currently uses Windows-specific process launching
 - `open-language.ps1` - route to the correct launcher script
 - `install-language-aliases.ps1` - install PowerShell aliases for the language names
 
@@ -200,8 +208,8 @@ Optional flags:
 
 You can deploy the same workload set using Helm:
 
-```powershell
-helm upgrade --install coding-lab .\helm\coding-lab
+```bash
+helm upgrade --install coding-lab ./helm/coding-lab
 kubectl get ns
 kubectl -n database get statefulset,svc,pvc
 kubectl -n apps get deploy
@@ -212,8 +220,8 @@ Keep creating `mysql-credentials` in both `database` and `apps` namespaces befor
 
 ## Java API quick start
 
-```powershell
-powershell -ExecutionPolicy Bypass -File i:\CodeLab-Hub\devops\zarf-testing\safe-k8s.ps1 java-api
+```bash
+pwsh -NoProfile -File ./launchers/java.ps1 -Mode api
 ```
 
 Use this API endpoint directly:
@@ -222,16 +230,4 @@ Use this API endpoint directly:
 
 ## Snapshot and restore
 
-A healthy cluster snapshot is stored under `C:\Users\_\coding-lab-backups`.
-
-Use the restore script:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\restore-lab.ps1
-```
-
-Or via wrapper:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File i:\CodeLab-Hub\devops\zarf-testing\safe-k8s.ps1 restore
-```
+The current snapshot/restore workflow uses `C:\Users\_\coding-lab-backups` and is Windows-specific. Cross-platform cluster backup and restore remains future work.

@@ -1,7 +1,7 @@
 param(
     [ValidateSet('up', 'status', 'restart')]
     [string]$Action = 'up',
-    [string]$Context = 'kind-fedora-lab',
+    [string]$Context = '',
     [string]$RootPassword = 'rootpass123!',
     [string]$AppDatabase = 'appdb',
     [string]$AppUser = 'appuser',
@@ -11,11 +11,6 @@ param(
 $ErrorActionPreference = 'Stop'
 
 function Get-HelmCommand {
-    $defaultHelm = 'C:\Users\_\bin\helm.exe'
-    if (Test-Path $defaultHelm) {
-        return $defaultHelm
-    }
-
     $helmCmd = Get-Command helm -ErrorAction SilentlyContinue
     if ($helmCmd) {
         return $helmCmd.Source
@@ -40,14 +35,22 @@ if (-not (Test-Path $chartPath)) {
 
 Write-Host "Using kubectl: $kubectl"
 Write-Host "Using helm: $helm"
-Write-Host "Target context: $Context"
 
-$availableContexts = & $kubectl config get-contexts -o name
-if ($availableContexts -notcontains $Context) {
-    throw "Context '$Context' not found. Available contexts: $($availableContexts -join ', ')"
+if ([string]::IsNullOrWhiteSpace($Context)) {
+    $Context = & $kubectl config current-context
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($Context)) {
+        throw 'No current Kubernetes context. Select a context with kubectl config use-context.'
+    }
+} else {
+    $availableContexts = & $kubectl config get-contexts -o name
+    if ($availableContexts -notcontains $Context) {
+        throw "Context '$Context' not found. Available contexts: $($availableContexts -join ', ')"
+    }
+
+    & $kubectl config use-context $Context | Out-Null
 }
 
-& $kubectl config use-context $Context | Out-Null
+Write-Host "Target context: $Context"
 
 if ($Action -eq 'status') {
     & $kubectl get ns

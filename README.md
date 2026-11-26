@@ -33,20 +33,23 @@ helm lint .\devops\zarf-testing\helm\coding-lab
 ### Kubernetes Engineering Lab
 **Location:** `devops/zarf-testing/`
 
-A local Kubernetes engineering environment built around k3d and containerized development workflows.
+A cross-platform Kubernetes engineering environment using a Linux Dev Container as the control plane, with local k3d and QNAP K3s as cluster targets.
 
 Current work includes:
 
 - Kubernetes cluster and namespace management
 - Deployment validation and controlled apply workflows
 - PowerShell automation for cluster operations
-- Dev Container-based engineering environment
+- Dev Container-based engineering environment for Windows, macOS, and Linux
+- Local and remote Kubernetes context workflows
 - Multi-language container environments
 - Kubernetes service discovery and application deployment
 - Validation, rollout checks, and restore workflows
 - Troubleshooting and operational documentation
 
 This lab is being used to deepen hands-on experience with Kubernetes-based software delivery and secure, repeatable engineering workflows.
+
+The repository checkout in the Dev Container remains the source of truth for edits and Git operations. Language launchers copy the selected source folder into its Kubernetes pod for execution; pod edits are not copied back. A shared database across clusters is a future configuration decision.
 
 ---
 

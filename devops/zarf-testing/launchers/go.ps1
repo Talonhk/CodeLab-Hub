@@ -1,12 +1,13 @@
 $ErrorActionPreference = 'Stop'
-$scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-$workspaceRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $scriptRoot))
-$repoRoot = Join-Path (Join-Path $workspaceRoot 'practice\languages') 'go'
-Write-Host "Opening Go workspace: $repoRoot"
+. (Join-Path $PSScriptRoot 'sync-language-workspace.ps1')
+$workspaceRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
+$pod = Sync-LanguageWorkspace -Language go -RepositoryRoot $workspaceRoot
+
+Write-Host 'Opening Go workspace in the pod.'
 Write-Host "Target container: go-test"
 Write-Host "Database: mysql.database.svc.cluster.local:3306"
-if (Test-Path $repoRoot) { Set-Location $repoRoot } else { Write-Warning "Path not found: $repoRoot" }
 
-$shellCmd = "export PS1='[go-test] \\u@\\h:\\w\\$ '; exec bash --noprofile --norc -i"
+$shellCmd = "cd /workspace/languages/go && export PS1='[go-test] \\u@\\h:\\w\\$ '; exec bash --noprofile --norc -i"
 Write-Host "Launching container shell with prompt marker [go-test]..."
-& kubectl exec -it -n apps deploy/go-test -- bash --noprofile --norc -lc $shellCmd
+& kubectl exec -it -n apps $pod -- bash --noprofile --norc -lc $shellCmd
+if ($LASTEXITCODE -ne 0) { throw 'Failed to launch Go shell in pod.' }

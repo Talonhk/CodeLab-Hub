@@ -13,7 +13,7 @@ Keep the files here focused on learning and small, self-contained examples. If a
 ## Start workspace and services
 
 ```powershell
-.\start.ps1
+pwsh -NoProfile -File ./start.ps1
 ```
 
-This ensures Kubernetes coding-lab services are running, then opens the Go container workspace.
+This ensures Kubernetes coding-lab services are running, copies this folder into the Go pod, then opens its shell. Edit and commit files in the Dev Container repository workspace; pod changes are not copied back.
